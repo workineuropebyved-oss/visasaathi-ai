@@ -40,9 +40,6 @@ const EMPTY_PROFILE: Profile = {
   marital_status: null,
   dependents_count: 0,
   primary_goal: null,
-  journey_stage: "",
-  journey_completed_at: null,
-  target_country_id: null,
   created_at: "",
   updated_at: "",
 }
