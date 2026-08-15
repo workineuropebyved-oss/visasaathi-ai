@@ -1574,11 +1574,13 @@ export function JourneyProgress({
                   {stage.short_label}
                 </span>
                 <span className="sr-only">
-                  {isComplete
-                    ? `${stage.short_label}, completed`
-                    : isCurrent
-                      ? `${stage.short_label}, in progress`
-                      : `${stage.short_label}, upcoming`}
+                  {`Step ${index + 1} of ${stages.length}: ${stage.short_label}, ${
+                    isComplete
+                      ? "completed"
+                      : isCurrent
+                        ? "in progress"
+                        : "upcoming"
+                  }`}
                 </span>
               </div>
               {index < stages.length - 1 && (
