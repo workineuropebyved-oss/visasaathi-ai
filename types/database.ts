@@ -158,6 +158,9 @@ export interface Database {
           marital_status: MaritalStatus | null
           dependents_count: number
           primary_goal: ImmigrationGoal | null
+          journey_stage: string
+          journey_completed_at: unknown
+          target_country_id: string | null
           created_at: string
           updated_at: string
         }
@@ -177,11 +180,21 @@ export interface Database {
           marital_status?: MaritalStatus | null
           dependents_count?: number
           primary_goal?: ImmigrationGoal | null
+          journey_stage?: string
+          journey_completed_at?: unknown
+          target_country_id?: string | null
           created_at?: string
           updated_at?: string
         }
         Update: Partial<Database["public"]["Tables"]["profiles"]["Insert"]>
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "profiles_target_country_id_fkey"
+            columns: ["target_country_id"]
+            referencedRelation: "countries"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       eligibility_checks: {
         Row: {
@@ -364,6 +377,57 @@ export interface Database {
             columns: ["recommendation_id"]
             referencedRelation: "country_recommendations"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      journey_stages: {
+        Row: {
+          key: string
+          sort_order: number
+          label: string
+          short_label: string
+          description: string
+          phase: string
+          is_active: boolean
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          key: string
+          sort_order: number
+          label: string
+          short_label: string
+          description: string
+          phase: string
+          is_active?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Update: Partial<Database["public"]["Tables"]["journey_stages"]["Insert"]>
+        Relationships: []
+      }
+      user_journey_progress: {
+        Row: {
+          id: string
+          user_id: string
+          stage_key: string
+          completed_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          stage_key: string
+          completed_at?: string
+        }
+        Update: Partial<
+          Database["public"]["Tables"]["user_journey_progress"]["Insert"]
+        >
+        Relationships: [
+          {
+            foreignKeyName: "user_journey_progress_stage_key_fkey"
+            columns: ["stage_key"]
+            referencedRelation: "journey_stages"
+            referencedColumns: ["key"]
           },
         ]
       }
