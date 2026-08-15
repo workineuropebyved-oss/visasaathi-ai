@@ -28,6 +28,8 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import { isStageComplete } from "@/lib/journey"
+import { advanceJourneyStage } from "@/lib/journey-advance"
 
 type Profile = Database["public"]["Tables"]["profiles"]["Row"]
 
@@ -69,6 +71,7 @@ interface ProfileFormValues {
   marital_status: MaritalStatus | ""
   dependents_count: string
   primary_goal: ImmigrationGoal | ""
+  target_country_id: string
 }
 
 function toFormValues(profile: Profile | null): ProfileFormValues {
@@ -88,6 +91,7 @@ function toFormValues(profile: Profile | null): ProfileFormValues {
     marital_status: profile?.marital_status ?? "",
     dependents_count: profile?.dependents_count?.toString() ?? "0",
     primary_goal: profile?.primary_goal ?? "",
+    target_country_id: profile?.target_country_id ?? "",
   }
 }
 
@@ -97,7 +101,13 @@ function toNullableNumber(value: string): number | null {
   return Number.isFinite(parsed) ? parsed : null
 }
 
-export function ProfileForm({ profile }: { profile: Profile | null }) {
+export function ProfileForm({
+  profile,
+  countries,
+}: {
+  profile: Profile | null
+  countries: { id: string; name: string; flag_emoji: string }[]
+}) {
   const [values, setValues] = useState<ProfileFormValues>(() =>
     toFormValues(profile)
   )
@@ -148,6 +158,7 @@ export function ProfileForm({ profile }: { profile: Profile | null }) {
       marital_status: values.marital_status || null,
       dependents_count: toNullableNumber(values.dependents_count) ?? 0,
       primary_goal: values.primary_goal || null,
+      target_country_id: values.target_country_id || null,
     })
 
     setIsSaving(false)
@@ -155,6 +166,44 @@ export function ProfileForm({ profile }: { profile: Profile | null }) {
     if (upsertError) {
       setError(upsertError.message)
       return
+    }
+
+    if (profile && profile.journey_stage === "profile") {
+      const updatedProfile: Profile = {
+        ...profile,
+        full_name: values.full_name || null,
+        date_of_birth: values.date_of_birth || null,
+        nationality: values.nationality || null,
+        current_country: values.current_country || null,
+        highest_education: values.highest_education || null,
+        field_of_study: values.field_of_study || null,
+        years_work_experience: toNullableNumber(values.years_work_experience),
+        occupation: values.occupation || null,
+        annual_income_usd: toNullableNumber(values.annual_income_usd),
+        liquid_funds_usd: toNullableNumber(values.liquid_funds_usd),
+        english_proficiency_score: toNullableNumber(
+          values.english_proficiency_score
+        ),
+        marital_status: values.marital_status || null,
+        dependents_count: toNullableNumber(values.dependents_count) ?? 0,
+        primary_goal: values.primary_goal || null,
+      }
+
+      if (
+        isStageComplete("profile", {
+          profile: updatedProfile,
+          hasEligibilityCheck: false,
+          hasRecommendation: false,
+          hasResume: false,
+        })
+      ) {
+        await advanceJourneyStage(supabase, {
+          userId: user.id,
+          currentStage: "profile",
+          completedStageKey: "profile",
+          nextStageKey: "eligibility",
+        })
+      }
     }
 
     setJustSaved(true)
@@ -366,6 +415,24 @@ export function ProfileForm({ profile }: { profile: Profile | null }) {
                 {GOALS.map((goal) => (
                   <SelectItem key={goal.value} value={goal.value}>
                     {goal.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="grid gap-2 sm:col-span-2">
+            <Label htmlFor="target_country_id">Target country</Label>
+            <Select
+              value={values.target_country_id || null}
+              onValueChange={(value) => update("target_country_id", value ?? "")}
+            >
+              <SelectTrigger id="target_country_id" className="w-full">
+                <SelectValue placeholder="Where are you hoping to go?" />
+              </SelectTrigger>
+              <SelectContent>
+                {countries.map((country) => (
+                  <SelectItem key={country.id} value={country.id}>
+                    {country.flag_emoji} {country.name}
                   </SelectItem>
                 ))}
               </SelectContent>

@@ -13,11 +13,14 @@ export default async function ProfilePage() {
     data: { user },
   } = await supabase.auth.getUser()
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("id", user!.id)
-    .single()
+  const [{ data: profile }, { data: countries }] = await Promise.all([
+    supabase.from("profiles").select("*").eq("id", user!.id).single(),
+    supabase
+      .from("countries")
+      .select("id, name, flag_emoji")
+      .eq("is_active", true)
+      .order("name"),
+  ])
 
   return (
     <div className="flex flex-col gap-8">
@@ -29,7 +32,7 @@ export default async function ProfilePage() {
         </p>
       </div>
 
-      <ProfileForm profile={profile} />
+      <ProfileForm profile={profile} countries={countries ?? []} />
     </div>
   )
 }
