@@ -29,7 +29,7 @@ export default async function NewResumePage({
   const [{ data: profile }, { data: recommendations }] = await Promise.all([
     supabase
       .from("profiles")
-      .select("full_name")
+      .select("full_name, journey_stage")
       .eq("id", user!.id)
       .single(),
     supabase
@@ -60,6 +60,7 @@ export default async function NewResumePage({
       <NewResumeForm
         fullName={profile?.full_name ?? ""}
         userEmail={user!.email ?? ""}
+        journeyStage={profile?.journey_stage ?? "welcome"}
         preselectedId={preselectedId}
         recommendations={sortedRecommendations.map((r) => ({
           id: r.id,

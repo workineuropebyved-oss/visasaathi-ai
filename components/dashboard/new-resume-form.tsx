@@ -5,6 +5,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 
 import { createClient } from "@/lib/supabase/client"
+import { advanceJourneyStage } from "@/lib/journey-advance"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import {
@@ -36,11 +37,13 @@ const NO_TARGET = "none"
 export function NewResumeForm({
   fullName,
   userEmail,
+  journeyStage,
   recommendations,
   preselectedId,
 }: {
   fullName: string
   userEmail: string
+  journeyStage: string
   recommendations: RecommendationOption[]
   preselectedId?: string
 }) {
@@ -90,6 +93,15 @@ export function NewResumeForm({
       setError(insertError?.message ?? "Could not create resume.")
       setIsCreating(false)
       return
+    }
+
+    if (journeyStage === "resume") {
+      await advanceJourneyStage(supabase, {
+        userId: user.id,
+        currentStage: "resume",
+        completedStageKey: "resume",
+        nextStageKey: "cover_letter",
+      })
     }
 
     router.push(`/dashboard/resume/${data.id}`)
