@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/client"
 import type { SupabaseClient } from "@supabase/supabase-js"
 import { profileToFacts, scorePathway } from "@/lib/eligibility"
 import { buildCountryRecommendations } from "@/lib/recommendations"
+import { advanceJourneyStage } from "@/lib/journey-advance"
 import type { Database } from "@/types/database"
 import type { PathwayWithCriteria } from "@/types/domain"
 import { Button } from "@/components/ui/button"
@@ -40,6 +41,9 @@ const EMPTY_PROFILE: Profile = {
   marital_status: null,
   dependents_count: 0,
   primary_goal: null,
+  journey_stage: "welcome",
+  journey_completed_at: {},
+  target_country_id: null,
   created_at: "",
   updated_at: "",
 }
@@ -157,6 +161,15 @@ export function EligibilityChecker({
     try {
       const check = await persistCheck(supabase, user.id)
       setSavedChecks((prev) => [check, ...prev].slice(0, 5))
+
+      if (profile?.journey_stage === "eligibility") {
+        await advanceJourneyStage(supabase, {
+          userId: user.id,
+          currentStage: "eligibility",
+          completedStageKey: "eligibility",
+          nextStageKey: "country_recommendation",
+        })
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not save this check.")
     } finally {
@@ -179,6 +192,8 @@ export function EligibilityChecker({
       return
     }
 
+    let stage = profile?.journey_stage ?? "welcome"
+
     try {
       const drafts = buildCountryRecommendations(
         pathways,
@@ -194,6 +209,16 @@ export function EligibilityChecker({
 
       const check = await persistCheck(supabase, user.id)
       setSavedChecks((prev) => [check, ...prev].slice(0, 5))
+
+      if (stage === "eligibility") {
+        await advanceJourneyStage(supabase, {
+          userId: user.id,
+          currentStage: "eligibility",
+          completedStageKey: "eligibility",
+          nextStageKey: "country_recommendation",
+        })
+        stage = "country_recommendation"
+      }
 
       const { data: run, error: runError } = await supabase
         .from("recommendation_runs")
@@ -227,6 +252,15 @@ export function EligibilityChecker({
         )
 
       if (recommendationsError) throw new Error(recommendationsError.message)
+
+      if (stage === "country_recommendation") {
+        await advanceJourneyStage(supabase, {
+          userId: user.id,
+          currentStage: "country_recommendation",
+          completedStageKey: "country_recommendation",
+          nextStageKey: "resume",
+        })
+      }
 
       router.push(`/dashboard/recommendations?run=${run.id}`)
     } catch (e) {
