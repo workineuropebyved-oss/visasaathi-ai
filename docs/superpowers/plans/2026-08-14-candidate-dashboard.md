@@ -679,7 +679,7 @@ const activity = buildRecentActivity({
 })
 assert.strictEqual(activity.length, 5) // 6 sources pushed, capped at 5
 assert.strictEqual(activity[0].id, "chat-c1")
-assert.strictEqual(activity[activity.length - 1].id, "journey-welcome")
+assert.strictEqual(activity[activity.length - 1].id, "roadmap-road1")
 
 console.log("SUCCESS: all lib/journey.ts assertions passed")
 ```
