@@ -27,7 +27,7 @@ export default async function OnboardingPage() {
       .order("name"),
   ])
 
-  if (profile && profile.journey_stage !== "welcome") {
+  if (profile && profile.journey_stage !== "welcome" && profile.journey_stage !== "goal") {
     redirect("/dashboard")
   }
 

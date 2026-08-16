@@ -21,12 +21,16 @@ export async function advanceJourneyStage(
 ): Promise<void> {
   const { userId, currentStage, completedStageKey, nextStageKey } = params
 
-  await supabase
+  const { error: progressError } = await supabase
     .from("user_journey_progress")
     .upsert(
       { user_id: userId, stage_key: completedStageKey },
       { onConflict: "user_id,stage_key", ignoreDuplicates: true }
     )
+
+  if (progressError) {
+    console.error("advanceJourneyStage: failed to record progress", progressError)
+  }
 
   const { data: profile } = await supabase
     .from("profiles")
@@ -39,7 +43,7 @@ export async function advanceJourneyStage(
     [completedStageKey]: new Date().toISOString(),
   }
 
-  await supabase
+  const { error: updateError } = await supabase
     .from("profiles")
     .update({
       journey_completed_at: completedAt,
@@ -48,4 +52,8 @@ export async function advanceJourneyStage(
         : {}),
     })
     .eq("id", userId)
+
+  if (updateError) {
+    console.error("advanceJourneyStage: failed to update profile", updateError)
+  }
 }

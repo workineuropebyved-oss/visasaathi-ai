@@ -11,6 +11,8 @@ const dashboardNav = [
   { label: "Eligibility Check", href: "/dashboard/eligibility" },
   { label: "Recommendations", href: "/dashboard/recommendations" },
   { label: "Resumes", href: "/dashboard/resume" },
+  { label: "Roadmap", href: "/dashboard/roadmap" },
+  { label: "AI Chat", href: "/dashboard/chat" },
 ] as const
 
 export function DashboardNav() {
