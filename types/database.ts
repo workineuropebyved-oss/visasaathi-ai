@@ -32,6 +32,15 @@ export type MaritalStatus = "single" | "married" | "other"
 
 export type RecommendationDifficulty = "easy" | "medium" | "hard"
 
+export type RoadmapMilestoneCategory =
+  | "skill_gap"
+  | "documents"
+  | "application"
+  | "decision"
+  | "travel"
+  | "settlement"
+  | "other"
+
 export interface Database {
   public: {
     Tables: {
@@ -376,6 +385,123 @@ export interface Database {
             foreignKeyName: "resumes_recommendation_id_fkey"
             columns: ["recommendation_id"]
             referencedRelation: "country_recommendations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      career_roadmaps: {
+        Row: {
+          id: string
+          user_id: string
+          recommendation_id: string | null
+          country_name: string | null
+          pathway_name: string | null
+          title: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          recommendation_id?: string | null
+          country_name?: string | null
+          pathway_name?: string | null
+          title?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: Partial<
+          Database["public"]["Tables"]["career_roadmaps"]["Insert"]
+        >
+        Relationships: [
+          {
+            foreignKeyName: "career_roadmaps_recommendation_id_fkey"
+            columns: ["recommendation_id"]
+            referencedRelation: "country_recommendations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      roadmap_milestones: {
+        Row: {
+          id: string
+          roadmap_id: string
+          title: string
+          description: string | null
+          category: RoadmapMilestoneCategory
+          target_date: string | null
+          is_complete: boolean
+          sort_order: number
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          roadmap_id: string
+          title: string
+          description?: string | null
+          category?: RoadmapMilestoneCategory
+          target_date?: string | null
+          is_complete?: boolean
+          sort_order?: number
+          created_at?: string
+          updated_at?: string
+        }
+        Update: Partial<
+          Database["public"]["Tables"]["roadmap_milestones"]["Insert"]
+        >
+        Relationships: [
+          {
+            foreignKeyName: "roadmap_milestones_roadmap_id_fkey"
+            columns: ["roadmap_id"]
+            referencedRelation: "career_roadmaps"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chat_conversations: {
+        Row: {
+          id: string
+          user_id: string
+          title: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          title?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: Partial<
+          Database["public"]["Tables"]["chat_conversations"]["Insert"]
+        >
+        Relationships: []
+      }
+      chat_messages: {
+        Row: {
+          id: string
+          conversation_id: string
+          role: "user" | "assistant"
+          content: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          conversation_id: string
+          role: "user" | "assistant"
+          content: string
+          created_at?: string
+        }
+        Update: Partial<
+          Database["public"]["Tables"]["chat_messages"]["Insert"]
+        >
+        Relationships: [
+          {
+            foreignKeyName: "chat_messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            referencedRelation: "chat_conversations"
             referencedColumns: ["id"]
           },
         ]
