@@ -1,57 +1,39 @@
 import type { Metadata } from "next"
-import Link from "next/link"
-import {
-  CalendarIcon,
-  MailIcon,
-  ShieldCheckIcon,
-  ArrowRightIcon,
-  CompassIcon,
-  FileTextIcon,
-} from "lucide-react"
+import { redirect } from "next/navigation"
 
 import { createClient } from "@/lib/supabase/server"
 import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-  CardFooter,
-} from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-
-interface LatestCheck {
-  created_at: string
-  eligibility_results: {
-    score: number
-    visa_pathways: {
-      name: string
-      countries: { name: string; flag_emoji: string } | null
-    } | null
-  }[]
-}
-
-interface LatestRecommendation {
-  id: string
-  created_at: string
-  country_recommendations: {
-    rank: number
-    match_score: number
-    countries: { name: string; flag_emoji: string } | null
-  }[]
-}
+  getNextAction,
+  getBlockedReason,
+  buildRecentActivity,
+  calculateProfileCompletion,
+} from "@/lib/journey"
+import type { StageContext } from "@/lib/journey"
+import type { Database } from "@/types/database"
+import { JourneyCoachGreeting } from "@/components/dashboard/journey-coach-greeting"
+import { JourneyProgress } from "@/components/dashboard/journey-progress"
+import { NextStepCard } from "@/components/dashboard/next-step-card"
+import { JourneySummaryCard } from "@/components/dashboard/journey-summary-card"
+import { ResumeStatusRow } from "@/components/dashboard/resume-status-row"
+import { RecentActivityList } from "@/components/dashboard/recent-activity-list"
 
 export const metadata: Metadata = {
   title: "Dashboard",
 }
 
-function formatDate(value: string | undefined) {
-  if (!value) return "—"
-  return new Date(value).toLocaleString(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  })
+type Profile = Database["public"]["Tables"]["profiles"]["Row"]
+
+interface ProfileWithTargetCountry extends Profile {
+  target_country: { name: string; flag_emoji: string } | null
+}
+
+const GOAL_LABELS: Record<string, string> = {
+  work: "Work abroad",
+  study: "Study abroad",
+  business: "Start a business",
+  permanent_residency: "Permanent residency",
+  family: "Join family",
+  exploring: "Still exploring",
 }
 
 export default async function DashboardPage() {
@@ -60,212 +42,174 @@ export default async function DashboardPage() {
     data: { user },
   } = await supabase.auth.getUser()
 
-  const { data: latestCheck } = await supabase
-    .from("eligibility_checks")
+  const { data: profileRow } = await supabase
+    .from("profiles")
     .select(
-      "created_at, eligibility_results(score, visa_pathways(name, countries(name, flag_emoji)))"
+      "*, target_country:countries!profiles_target_country_id_fkey(name, flag_emoji)"
     )
-    .eq("user_id", user!.id)
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle()
+    .eq("id", user!.id)
+    .single()
 
-  const topResult = (latestCheck as LatestCheck | null)?.eligibility_results
-    .slice()
-    .sort((a, b) => b.score - a.score)[0]
+  const profile = profileRow as ProfileWithTargetCountry | null
 
-  const { data: latestRun } = await supabase
-    .from("recommendation_runs")
-    .select("id, created_at, country_recommendations(rank, match_score, countries(name, flag_emoji))")
-    .eq("user_id", user!.id)
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle()
+  if (!profile || profile.journey_stage === "welcome") {
+    redirect("/dashboard/onboarding")
+  }
 
-  const topRecommendation = (
-    latestRun as LatestRecommendation | null
-  )?.country_recommendations.find((r) => r.rank === 1)
+  const [
+    { data: activeStages },
+    { count: eligibilityCount },
+    { count: recommendationCount },
+    { count: resumeCount },
+    { data: journeyProgress },
+    { data: recentEligibilityChecks },
+    { data: recentRecommendationRuns },
+    { data: recentResumes },
+    { data: recentRoadmaps },
+    { data: recentConversations },
+  ] = await Promise.all([
+    supabase
+      .from("journey_stages")
+      .select("key, label, short_label")
+      .eq("is_active", true)
+      .order("sort_order"),
+    supabase
+      .from("eligibility_checks")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user!.id),
+    supabase
+      .from("recommendation_runs")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user!.id),
+    supabase
+      .from("resumes")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user!.id),
+    supabase
+      .from("user_journey_progress")
+      .select("stage_key, completed_at")
+      .eq("user_id", user!.id),
+    supabase
+      .from("eligibility_checks")
+      .select("id, created_at")
+      .eq("user_id", user!.id)
+      .order("created_at", { ascending: false })
+      .limit(5),
+    supabase
+      .from("recommendation_runs")
+      .select("id, created_at")
+      .eq("user_id", user!.id)
+      .order("created_at", { ascending: false })
+      .limit(5),
+    supabase
+      .from("resumes")
+      .select("id, title, created_at")
+      .eq("user_id", user!.id)
+      .order("created_at", { ascending: false })
+      .limit(5),
+    supabase
+      .from("career_roadmaps")
+      .select("id, title, updated_at")
+      .eq("user_id", user!.id)
+      .order("updated_at", { ascending: false })
+      .limit(5),
+    supabase
+      .from("chat_conversations")
+      .select("id, title, updated_at")
+      .eq("user_id", user!.id)
+      .order("updated_at", { ascending: false })
+      .limit(5),
+  ])
 
-  const { count: resumeCount } = await supabase
-    .from("resumes")
-    .select("id", { count: "exact", head: true })
-    .eq("user_id", user!.id)
+  const stageLabelByKey = new Map(
+    (activeStages ?? []).map((stage) => [stage.key, stage.label])
+  )
+
+  const stageContext: StageContext = {
+    profile,
+    hasEligibilityCheck: (eligibilityCount ?? 0) > 0,
+    hasRecommendation: (recommendationCount ?? 0) > 0,
+    hasResume: (resumeCount ?? 0) > 0,
+  }
+
+  const nextAction = getNextAction(profile.journey_stage, stageContext)
+  const blockedReason = getBlockedReason(profile.journey_stage, stageContext)
+  const isAllCaughtUp = !stageLabelByKey.has(profile.journey_stage)
+  const currentStageLabel =
+    stageLabelByKey.get(profile.journey_stage) ?? "All caught up"
+  const completedKeys = Object.keys(
+    (profile.journey_completed_at as Record<string, string>) ?? {}
+  )
+
+  const firstName = (
+    profile.full_name ?? user?.email?.split("@")[0] ?? "there"
+  ).split(" ")[0]
+
+  const greetingMessage = isAllCaughtUp
+    ? "You've completed every step we support today — ask me anything in the meantime, or check back soon for what's next."
+    : `You're working on ${currentStageLabel.toLowerCase()} — ${nextAction.label.toLowerCase()} to keep moving toward ${profile.target_country?.name ?? "your goal"}.`
+
+  const profileCompletion = calculateProfileCompletion(profile)
+
+  const activityItems = buildRecentActivity({
+    journeyProgress: (journeyProgress ?? []).map((row) => ({
+      stageKey: row.stage_key,
+      completedAt: row.completed_at,
+      label: stageLabelByKey.get(row.stage_key) ?? row.stage_key,
+    })),
+    eligibilityChecks: (recentEligibilityChecks ?? []).map((row) => ({
+      id: row.id,
+      createdAt: row.created_at,
+    })),
+    recommendationRuns: (recentRecommendationRuns ?? []).map((row) => ({
+      id: row.id,
+      createdAt: row.created_at,
+    })),
+    resumes: (recentResumes ?? []).map((row) => ({
+      id: row.id,
+      createdAt: row.created_at,
+      title: row.title,
+    })),
+    roadmapUpdates: (recentRoadmaps ?? []).map((row) => ({
+      id: row.id,
+      updatedAt: row.updated_at,
+      title: row.title,
+    })),
+    chatConversations: (recentConversations ?? []).map((row) => ({
+      id: row.id,
+      updatedAt: row.updated_at,
+      title: row.title,
+    })),
+  })
 
   return (
-    <div className="flex flex-col gap-8">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Welcome{user?.email ? `, ${user.email.split("@")[0]}` : ""}
-        </h1>
-        <p className="mt-1 text-muted-foreground">
-          This is your protected dashboard. Only you can see this page.
-        </p>
-      </div>
+    <div className="flex flex-col gap-6">
+      <JourneyCoachGreeting name={firstName} message={greetingMessage} />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Account</CardTitle>
-          <CardDescription>Your session details</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <dl className="grid gap-4 sm:grid-cols-2">
-            <div className="flex items-start gap-3">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                <MailIcon className="size-4" />
-              </span>
-              <div className="min-w-0">
-                <dt className="text-xs text-muted-foreground">Email</dt>
-                <dd className="truncate text-sm font-medium">{user?.email ?? "—"}</dd>
-              </div>
-            </div>
+      <JourneyProgress
+        stages={activeStages ?? []}
+        currentKey={profile.journey_stage}
+        completedKeys={completedKeys}
+      />
 
-            <div className="flex items-start gap-3">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                <ShieldCheckIcon className="size-4" />
-              </span>
-              <div className="min-w-0">
-                <dt className="text-xs text-muted-foreground">Email verified</dt>
-                <dd className="text-sm font-medium">
-                  {user?.email_confirmed_at ? (
-                    <Badge variant="secondary" className="mt-0.5">Verified</Badge>
-                  ) : (
-                    <Badge variant="outline" className="mt-0.5">Pending</Badge>
-                  )}
-                </dd>
-              </div>
-            </div>
+      <NextStepCard
+        stageLabel={currentStageLabel}
+        actionLabel={nextAction.label}
+        actionHref={nextAction.href}
+        blockedReason={blockedReason}
+      />
 
-            <div className="flex items-start gap-3">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                <CalendarIcon className="size-4" />
-              </span>
-              <div className="min-w-0">
-                <dt className="text-xs text-muted-foreground">Member since</dt>
-                <dd className="text-sm font-medium">{formatDate(user?.created_at)}</dd>
-              </div>
-            </div>
+      <JourneySummaryCard
+        goalLabel={profile.primary_goal ? GOAL_LABELS[profile.primary_goal] : null}
+        targetCountryName={profile.target_country?.name ?? null}
+        targetCountryFlag={profile.target_country?.flag_emoji ?? null}
+        profileCompletionPercent={profileCompletion.percent}
+        missingFields={profileCompletion.missingFields}
+      />
 
-            <div className="flex items-start gap-3">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                <CalendarIcon className="size-4" />
-              </span>
-              <div className="min-w-0">
-                <dt className="text-xs text-muted-foreground">Last sign in</dt>
-                <dd className="text-sm font-medium">{formatDate(user?.last_sign_in_at)}</dd>
-              </div>
-            </div>
-          </dl>
-        </CardContent>
-      </Card>
+      <ResumeStatusRow resumeCount={resumeCount ?? 0} />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Eligibility Check</CardTitle>
-          <CardDescription>
-            {topResult
-              ? `Last checked ${formatDate(latestCheck!.created_at)}`
-              : "See which visa pathways you currently qualify for"}
-          </CardDescription>
-        </CardHeader>
-        {topResult?.visa_pathways && (
-          <CardContent>
-            <p className="text-sm text-muted-foreground">
-              Your top match was{" "}
-              <span className="font-medium text-foreground">
-                {topResult.visa_pathways.countries?.flag_emoji}{" "}
-                {topResult.visa_pathways.name}
-              </span>{" "}
-              ({topResult.visa_pathways.countries?.name}) at{" "}
-              <span className="font-medium text-foreground">
-                {topResult.score}%
-              </span>{" "}
-              match.
-            </p>
-          </CardContent>
-        )}
-        <CardFooter className="justify-end border-t-0 bg-transparent p-0 pt-2">
-          <Button render={<Link href="/dashboard/eligibility" />}>
-            {topResult ? "Run again" : "Run eligibility check"}
-            <ArrowRightIcon data-icon="inline-end" />
-          </Button>
-        </CardFooter>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Country Recommendations</CardTitle>
-          <CardDescription>
-            {topRecommendation
-              ? `Last generated ${formatDate(latestRun!.created_at)}`
-              : "See your top matched countries and next steps"}
-          </CardDescription>
-        </CardHeader>
-        {topRecommendation && (
-          <CardContent>
-            <p className="text-sm text-muted-foreground">
-              Your #1 recommendation was{" "}
-              <span className="font-medium text-foreground">
-                {topRecommendation.countries?.flag_emoji}{" "}
-                {topRecommendation.countries?.name}
-              </span>{" "}
-              at{" "}
-              <span className="font-medium text-foreground">
-                {topRecommendation.match_score}%
-              </span>{" "}
-              match.
-            </p>
-          </CardContent>
-        )}
-        <CardFooter className="justify-end border-t-0 bg-transparent p-0 pt-2">
-          <Button
-            variant={topRecommendation ? "outline" : "default"}
-            render={
-              <Link
-                href={
-                  topRecommendation
-                    ? "/dashboard/recommendations"
-                    : "/dashboard/eligibility"
-                }
-              />
-            }
-          >
-            {topRecommendation ? "View recommendations" : "Get recommendations"}
-            {topRecommendation ? (
-              <ArrowRightIcon data-icon="inline-end" />
-            ) : (
-              <CompassIcon data-icon="inline-end" />
-            )}
-          </Button>
-        </CardFooter>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Resumes</CardTitle>
-          <CardDescription>
-            {resumeCount
-              ? `${resumeCount} saved resume${resumeCount === 1 ? "" : "s"}`
-              : "Build a resume tailored to your target country"}
-          </CardDescription>
-        </CardHeader>
-        <CardFooter className="justify-end border-t-0 bg-transparent p-0 pt-2">
-          <Button
-            variant={resumeCount ? "outline" : "default"}
-            render={
-              <Link
-                href={resumeCount ? "/dashboard/resume" : "/dashboard/resume/new"}
-              />
-            }
-          >
-            {resumeCount ? "View resumes" : "Build resume"}
-            {resumeCount ? (
-              <ArrowRightIcon data-icon="inline-end" />
-            ) : (
-              <FileTextIcon data-icon="inline-end" />
-            )}
-          </Button>
-        </CardFooter>
-      </Card>
+      <RecentActivityList items={activityItems} />
     </div>
   )
 }
