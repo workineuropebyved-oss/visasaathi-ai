@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SparkNest Cleaning — Professional Cleaning for Apartments, Hotels & Restaurants</title>
+<meta name="description" content="Professional cleaning services for apartments, hotels, restaurants and offices. Get a free quote on WhatsApp or by email.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06121f; --bg2:#0a1c2e; --card:#0e2640; --line:rgba(255,255,255,.09);
+  --aqua:#2de2d0; --blue:#3b8cff; --gold:#ffc857; --text:#eaf4ff; --mute:#9db4cc;
+  --grad:linear-gradient(135deg,#2de2d0,#3b8cff);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden}
+h1,h2,h3,h4{font-family:Outfit,sans-serif;line-height:1.1;letter-spacing:-.02em}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(1180px,92%);margin:auto}
+section{padding:96px 0;position:relative}
+.eyebrow{display:inline-block;color:var(--aqua);font-weight:600;font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;margin-bottom:14px}
+.title{font-size:clamp(2rem,4.4vw,3.2rem);font-weight:800;margin-bottom:14px}
+.sub{color:var(--mute);max-width:620px}
+.grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* NAV */
+nav{position:fixed;inset:0 0 auto 0;z-index:50;backdrop-filter:blur(14px);background:rgba(6,18,31,.7);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;height:70px}
+.logo{display:flex;align-items:center;gap:10px;font-family:Outfit;font-weight:800;font-size:1.3rem}
+.logo i{width:34px;height:34px;border-radius:10px;background:var(--grad);display:grid;place-items:center;color:#04121d;font-style:normal;transform:rotate(-8deg)}
+.links{display:flex;gap:30px;font-size:.95rem;color:var(--mute)}
+.links a:hover{color:var(--aqua)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 26px;border-radius:14px;font-weight:600;border:0;cursor:pointer;font-size:1rem;font-family:inherit;transition:transform .25s,box-shadow .25s}
+.btn-p{background:var(--grad);color:#04121d;box-shadow:0 10px 30px -8px rgba(45,226,208,.6)}
+.btn-p:hover{transform:translateY(-3px);box-shadow:0 16px 36px -8px rgba(45,226,208,.8)}
+.btn-wa{background:#25d366;color:#04210f;box-shadow:0 10px 30px -8px rgba(37,211,102,.55)}
+.btn-wa:hover{transform:translateY(-3px)}
+.btn-g{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--text)}
+.btn-g:hover{background:rgba(255,255,255,.12);transform:translateY(-3px)}
+.burger{display:none;background:none;border:0;color:var(--text);font-size:1.7rem}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;align-items:center;padding-top:110px;overflow:hidden}
+.hero::before{content:"";position:absolute;width:700px;height:700px;right:-200px;top:-100px;background:radial-gradient(circle,rgba(59,140,255,.28),transparent 65%)}
+.hero::after{content:"";position:absolute;width:600px;height:600px;left:-250px;bottom:-250px;background:radial-gradient(circle,rgba(45,226,208,.2),transparent 65%)}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;position:relative;z-index:2}
+.badge{display:inline-flex;gap:8px;align-items:center;padding:8px 16px;border:1px solid var(--line);border-radius:99px;background:rgba(255,255,255,.04);font-size:.85rem;color:var(--mute);margin-bottom:24px}
+.badge b{width:8px;height:8px;border-radius:50%;background:#25d366;box-shadow:0 0 0 4px rgba(37,211,102,.25)}
+.hero h1{font-size:clamp(2.6rem,6vw,4.7rem);font-weight:800;margin-bottom:22px}
+.hero p.lead{color:var(--mute);font-size:1.15rem;max-width:520px;margin-bottom:34px}
+.cta{display:flex;gap:14px;flex-wrap:wrap}
+.stats{display:flex;gap:40px;margin-top:48px}
+.stats div b{display:block;font-family:Outfit;font-size:2rem;font-weight:800}
+.stats div span{color:var(--mute);font-size:.85rem}
+
+/* 3D SCENE */
+.scene{perspective:1100px;height:520px;display:grid;place-items:center;position:relative}
+.stage{position:relative;width:260px;height:260px;transform-style:preserve-3d;transition:transform .15s ease-out;animation:spin 22s linear infinite}
+.scene.hov .stage{animation:none}
+@keyframes spin{from{transform:rotateX(-20deg) rotateY(0)}to{transform:rotateX(-20deg) rotateY(360deg)}}
+.face{position:absolute;inset:0;border-radius:26px;display:grid;place-items:center;font-size:4.4rem;border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(4px);box-shadow:inset 0 0 60px rgba(255,255,255,.08)}
+.f1{transform:translateZ(130px);background:linear-gradient(135deg,rgba(45,226,208,.55),rgba(59,140,255,.35))}
+.f2{transform:rotateY(90deg) translateZ(130px);background:linear-gradient(135deg,rgba(59,140,255,.55),rgba(120,80,255,.35))}
+.f3{transform:rotateY(180deg) translateZ(130px);background:linear-gradient(135deg,rgba(255,200,87,.5),rgba(255,140,60,.3))}
+.f4{transform:rotateY(-90deg) translateZ(130px);background:linear-gradient(135deg,rgba(45,226,208,.5),rgba(37,211,102,.35))}
+.f5{transform:rotateX(90deg) translateZ(130px);background:rgba(255,255,255,.18)}
+.f6{transform:rotateX(-90deg) translateZ(130px);background:rgba(255,255,255,.1)}
+.core{position:absolute;left:50%;top:50%;width:90px;height:90px;margin:-45px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,var(--aqua) 40%,var(--blue));box-shadow:0 0 80px 20px rgba(45,226,208,.55);transform:translateZ(0)}
+.shadow{position:absolute;bottom:20px;width:260px;height:40px;border-radius:50%;background:radial-gradient(ellipse,rgba(45,226,208,.4),transparent 70%);filter:blur(10px)}
+.float{position:absolute;padding:12px 18px;border-radius:16px;background:rgba(14,38,64,.85);border:1px solid var(--line);backdrop-filter:blur(10px);font-size:.85rem;font-weight:600;box-shadow:0 20px 40px -15px rgba(0,0,0,.6);animation:bob 5s ease-in-out infinite}
+.float.a{left:-10px;top:40px;z-index:3}.float.b{right:-20px;top:60px;animation-delay:-2s;z-index:3}.float.c{right:10px;bottom:40px;animation-delay:-3.5s;z-index:3}
+@keyframes bob{50%{transform:translateY(-14px)}}
+.bubble{position:absolute;border-radius:50%;border:1.5px solid rgba(45,226,208,.45);background:radial-gradient(circle at 30% 30%,rgba(120,240,255,.4),rgba(45,226,208,.03));animation:rise linear infinite;pointer-events:none}
+@keyframes rise{from{transform:translateY(0);opacity:0}10%{opacity:1}to{transform:translateY(-110vh);opacity:0}}
+#bubbles{position:absolute;inset:0;overflow:hidden;z-index:1}
+
+/* SERVICES */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:54px;perspective:1200px}
+.card{background:linear-gradient(160deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:26px;padding:34px 30px;transform-style:preserve-3d;transition:transform .2s ease-out,border-color .3s;position:relative;overflow:hidden}
+.card::after{content:"";position:absolute;inset:0;background:radial-gradient(400px circle at var(--mx,50%) var(--my,0%),rgba(45,226,208,.18),transparent 55%);opacity:0;transition:opacity .3s;pointer-events:none}
+.card:hover{border-color:rgba(45,226,208,.5)}
+.card:hover::after{opacity:1}
+.ico{width:68px;height:68px;border-radius:20px;background:var(--grad);display:grid;place-items:center;font-size:2rem;margin-bottom:22px;transform:translateZ(50px);box-shadow:0 18px 30px -10px rgba(45,226,208,.55)}
+.card h3{font-size:1.45rem;margin-bottom:10px;transform:translateZ(30px)}
+.card p{color:var(--mute);font-size:.96rem;transform:translateZ(20px)}
+.card ul{list-style:none;margin-top:16px;font-size:.88rem;color:var(--mute);transform:translateZ(15px)}
+.card li::before{content:"✓";color:var(--aqua);margin-right:8px;font-weight:700}
+
+/* WHY */
+.why{background:var(--bg2)}
+.why-grid{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}
+.feat{display:grid;gap:18px;margin-top:34px}
+.feat div{display:flex;gap:16px;padding:18px 20px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.03);transition:transform .3s}
+.feat div:hover{transform:translateX(8px)}
+.feat span{font-size:1.6rem}
+.feat b{display:block;font-family:Outfit;font-size:1.1rem}
+.feat small{color:var(--mute);font-size:.9rem}
+.tower{perspective:1000px;display:grid;place-items:center;height:420px}
+.stack{position:relative;width:280px;height:280px;transform-style:preserve-3d;transform:rotateX(60deg) rotateZ(-35deg)}
+.layer{position:absolute;inset:0;border-radius:28px;border:1px solid rgba(255,255,255,.3);display:grid;place-items:center;font-family:Outfit;font-weight:700;font-size:1.1rem;transition:transform .5s;box-shadow:0 30px 50px -20px rgba(0,0,0,.6)}
+.layer:nth-child(1){transform:translateZ(0);background:linear-gradient(135deg,#10375f,#0b2744)}
+.layer:nth-child(2){transform:translateZ(60px);background:linear-gradient(135deg,#1b6fb5,#145289)}
+.layer:nth-child(3){transform:translateZ(120px);background:linear-gradient(135deg,#1cb3b0,#14867f)}
+.layer:nth-child(4){transform:translateZ(180px);background:linear-gradient(135deg,#2de2d0,#3b8cff);color:#04121d}
+.tower:hover .layer:nth-child(2){transform:translateZ(90px)}
+.tower:hover .layer:nth-child(3){transform:translateZ(180px)}
+.tower:hover .layer:nth-child(4){transform:translateZ(270px)}
+
+/* PROCESS */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:54px;counter-reset:s}
+.step{padding:30px 24px;border-radius:24px;border:1px solid var(--line);background:linear-gradient(160deg,var(--card),var(--bg2));position:relative;transition:transform .35s}
+.step:hover{transform:translateY(-10px) rotateX(6deg)}
+.step::before{counter-increment:s;content:"0" counter(s);font-family:Outfit;font-size:3rem;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;display:block;margin-bottom:8px}
+.step h4{font-size:1.2rem;margin-bottom:8px}
+.step p{color:var(--mute);font-size:.92rem}
+
+/* INQUIRY */
+.inq{background:var(--bg2)}
+.inq-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:start}
+.contact-list{display:grid;gap:16px;margin-top:30px}
+.contact-list a{display:flex;gap:16px;align-items:center;padding:18px 20px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.03);transition:.3s}
+.contact-list a:hover{border-color:var(--aqua);transform:translateX(6px)}
+.contact-list .ci{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:1.3rem;background:var(--grad)}
+.contact-list small{color:var(--mute);display:block;font-size:.8rem}
+.contact-list b{font-size:1rem;word-break:break-all}
+form{background:linear-gradient(160deg,var(--card),var(--bg));border:1px solid var(--line);border-radius:28px;padding:36px;box-shadow:0 40px 80px -30px rgba(0,0,0,.7)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label{display:block;font-size:.82rem;color:var(--mute);margin:0 0 6px 2px;font-weight:500}
+.fld{margin-bottom:16px}
+input,select,textarea{width:100%;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);font:inherit;outline:0;transition:.25s}
+select option{background:#0e2640}
+input:focus,select:focus,textarea:focus{border-color:var(--aqua);box-shadow:0 0 0 4px rgba(45,226,208,.15)}
+textarea{min-height:110px;resize:vertical}
+.fbtns{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
+.fbtns .btn{flex:1;justify-content:center;min-width:180px}
+.note{font-size:.78rem;color:var(--mute);margin-top:14px}
+.ok{display:none;margin-top:14px;padding:12px 16px;border-radius:12px;background:rgba(37,211,102,.12);color:#7dffb0;font-size:.9rem}
+
+/* FOOTER */
+footer{padding:40px 0;border-top:1px solid var(--line);color:var(--mute);font-size:.9rem}
+.foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px}
+.fab{position:fixed;right:22px;bottom:22px;z-index:60;width:64px;height:64px;border-radius:50%;background:#25d366;display:grid;place-items:center;font-size:1.9rem;box-shadow:0 14px 34px -6px rgba(37,211,102,.7);animation:pulse 2.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(37,211,102,.6),0 14px 34px -6px rgba(37,211,102,.7)}70%{box-shadow:0 0 0 22px rgba(37,211,102,0),0 14px 34px -6px rgba(37,211,102,.7)}100%{box-shadow:0 0 0 0 rgba(37,211,102,0)}}
+
+.reveal{opacity:0;transform:translateY(40px) rotateX(8deg);transition:opacity .8s,transform .8s}
+.reveal.in{opacity:1;transform:none}
+
+@media(max-width:920px){
+  .links{display:none;position:absolute;top:70px;left:0;right:0;flex-direction:column;background:var(--bg);padding:20px 5%;gap:18px;border-bottom:1px solid var(--line)}
+  .links.open{display:flex}.burger{display:block}.nav-cta{display:none}
+  .hero-grid,.why-grid,.inq-grid{grid-template-columns:1fr}
+  .scene{height:400px;transform:scale(.85)}
+  .grid3{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr 1fr}
+  section{padding:70px 0}
+}
+@media(max-width:600px){.grid3,.steps,.row{grid-template-columns:1fr}.stats{gap:24px}.float{display:none}form{padding:24px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <a href="#home" class="logo"><i>✦</i> SparkNest</a>
+    <div class="links" id="links">
+      <a href="#services">Services</a><a href="#why">Why Us</a><a href="#process">How It Works</a><a href="#inquiry">Contact</a>
+    </div>
+    <a href="#inquiry" class="btn btn-p nav-cta">Get Free Quote</a>
+    <button class="burger" id="burger" aria-label="Menu">☰</button>
+  </div>
+</nav>
+
+<header class="hero" id="home">
+  <div id="bubbles"></div>
+  <div class="wrap hero-grid">
+    <div>
+      <div class="badge"><b></b> Booking open — quick response on WhatsApp</div>
+      <h1>Spotless spaces,<br><span class="grad">zero stress.</span></h1>
+      <p class="lead">Professional cleaning for apartments, hotels, restaurants and offices. Trained crews, safe products, and results you can see the same day.</p>
+      <div class="cta">
+        <a class="btn btn-wa" href="#" data-wa="Hi! I'd like a cleaning quote.">💬 Chat on WhatsApp</a>
+        <a class="btn btn-g" href="#inquiry">Send Inquiry →</a>
+      </div>
+      <div class="stats">
+        <div><b>24/7</b><span>Support</span></div>
+        <div><b>100%</b><span>Satisfaction focus</span></div>
+        <div><b>Free</b><span>Site quote</span></div>
+      </div>
+    </div>
+    <div class="scene" id="scene">
+      <div class="float a">🧼 Eco-safe products</div>
+      <div class="float b">⭐ Trained crew</div>
+      <div class="float c">⚡ Same-day service</div>
+      <div class="stage" id="stage">
+        <div class="face f1">🏠</div><div class="face f2">🏨</div><div class="face f3">🍽️</div><div class="face f4">🏢</div>
+        <div class="face f5"></div><div class="face f6"></div>
+        <div class="core"></div>
+      </div>
+      <div class="shadow"></div>
+    </div>
+  </div>
+</header>
+
+<section id="services">
+  <div class="wrap">
+    <span class="eyebrow">What we clean</span>
+    <h2 class="title">Services for <span class="grad">every space</span></h2>
+    <p class="sub">From a single apartment to a full hotel — pick a service or ask for a custom plan.</p>
+    <div class="grid3">
+      <div class="card tilt reveal"><div class="ico">🏠</div><h3>Apartment & Home</h3><p>Regular, deep and move-in/move-out cleaning for flats and houses.</p><ul><li>Kitchen & bathroom detail</li><li>Floors, windows, balcony</li><li>One-time or recurring</li></ul></div>
+      <div class="card tilt reveal"><div class="ico">🏨</div><h3>Hotel & Hospitality</h3><p>Room turnover, lobby and common-area care that keeps guest reviews high.</p><ul><li>Daily housekeeping teams</li><li>Linen & bathroom sanitising</li><li>Flexible shift schedules</li></ul></div>
+      <div class="card tilt reveal"><div class="ico">🍽️</div><h3>Restaurant & Kitchen</h3><p>Hygiene-first cleaning for dining areas and commercial kitchens.</p><ul><li>Degreasing & hood cleaning</li><li>Food-safe sanitising</li><li>After-hours service</li></ul></div>
+      <div class="card tilt reveal"><div class="ico">🏢</div><h3>Office & Commercial</h3><p>A tidy workplace that keeps your team healthy and clients impressed.</p><ul><li>Daily / weekly plans</li><li>Carpet & upholstery</li><li>Washroom upkeep</li></ul></div>
+      <div class="card tilt reveal"><div class="ico">🧽</div><h3>Deep Cleaning</h3><p>Intensive top-to-bottom clean for spaces that need a full reset.</p><ul><li>Steam & machine scrubbing</li><li>Grout, tile & stain removal</li><li>Sofa, mattress, curtains</li></ul></div>
+      <div class="card tilt reveal"><div class="ico">🏗️</div><h3>Post-Construction</h3><p>Dust, paint and debris removed so your space is move-in ready.</p><ul><li>Fine-dust removal</li><li>Glass & fixture polish</li><li>Final inspection</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="why" id="why">
+  <div class="wrap why-grid">
+    <div>
+      <span class="eyebrow">Why SparkNest</span>
+      <h2 class="title">Clean you can <span class="grad">trust</span></h2>
+      <p class="sub">We treat every space like our own — with the right people, products and process.</p>
+      <div class="feat">
+        <div class="reveal"><span>👷</span><p><b>Trained & verified crew</b><small>Background-checked staff with professional training.</small></p></div>
+        <div class="reveal"><span>🌿</span><p><b>Safe, eco-friendly products</b><small>Effective on dirt, gentle on people, pets and surfaces.</small></p></div>
+        <div class="reveal"><span>🕒</span><p><b>On time, every time</b><small>Flexible slots including nights and weekends.</small></p></div>
+        <div class="reveal"><span>🛡️</span><p><b>Satisfaction promise</b><small>Not happy? Tell us and we'll make it right.</small></p></div>
+      </div>
+    </div>
+    <div class="tower reveal">
+      <div class="stack">
+        <div class="layer">Inspect</div><div class="layer">Sanitise</div><div class="layer">Polish</div><div class="layer">✨ Sparkle</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="process">
+  <div class="wrap">
+    <span class="eyebrow">How it works</span>
+    <h2 class="title">Four simple <span class="grad">steps</span></h2>
+    <div class="steps" style="perspective:1000px">
+      <div class="step reveal"><h4>Tell us your needs</h4><p>Send an inquiry or message us on WhatsApp.</p></div>
+      <div class="step reveal"><h4>Get a free quote</h4><p>We review your space and share a clear price.</p></div>
+      <div class="step reveal"><h4>We clean</h4><p>Our crew arrives on time with all equipment.</p></div>
+      <div class="step reveal"><h4>You approve</h4><p>Walk-through and sign-off — only then are we done.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="inq" id="inquiry">
+  <div class="wrap inq-grid">
+    <div>
+      <span class="eyebrow">Get in touch</span>
+      <h2 class="title">Request a <span class="grad">free quote</span></h2>
+      <p class="sub">Fill the form and send it straight to our WhatsApp or email — we usually reply fast.</p>
+      <div class="contact-list">
+        <a href="#" data-wa="Hi! I'd like a cleaning quote."><span class="ci">💬</span><span><small>WhatsApp</small><b>Chat with us now</b></span></a>
+        <a href="mailto:cleaning@ved.immigration.net"><span class="ci">✉️</span><span><small>Email</small><b>cleaning@ved.immigration.net</b></span></a>
+      </div>
+    </div>
+    <form id="form" novalidate>
+      <div class="row">
+        <div class="fld"><label for="name">Your name *</label><input id="name" required placeholder="Full name"></div>
+        <div class="fld"><label for="phone">Phone / WhatsApp *</label><input id="phone" type="tel" required placeholder="+91 …"></div>
+      </div>
+      <div class="row">
+        <div class="fld"><label for="type">Property type *</label>
+          <select id="type" required><option value="">Select…</option><option>Apartment / Home</option><option>Hotel</option><option>Restaurant / Kitchen</option><option>Office / Commercial</option><option>Post-construction</option><option>Other</option></select></div>
+        <div class="fld"><label for="service">Service</label>
+          <select id="service"><option>Regular cleaning</option><option>Deep cleaning</option><option>One-time cleaning</option><option>Recurring contract</option></select></div>
+      </div>
+      <div class="row">
+        <div class="fld"><label for="size">Approx. size (sq ft / rooms)</label><input id="size" placeholder="e.g. 2 BHK / 40 rooms"></div>
+        <div class="fld"><label for="date">Preferred date</label><input id="date" type="date"></div>
+      </div>
+      <div class="fld"><label for="email">Email (optional)</label><input id="email" type="email" placeholder="you@example.com"></div>
+      <div class="fld"><label for="msg">Details</label><textarea id="msg" placeholder="Tell us about your space and any special needs"></textarea></div>
+      <div class="fbtns">
+        <button type="button" class="btn btn-wa" id="sendWa">💬 Send on WhatsApp</button>
+        <button type="button" class="btn btn-p" id="sendMail">✉️ Send by Email</button>
+      </div>
+      <p class="ok" id="ok"></p>
+      <p class="note">Your details are only used to prepare your quote.</p>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <span>© <span id="yr"></span> SparkNest Cleaning. All rights reserved.</span>
+    <a href="mailto:cleaning@ved.immigration.net">cleaning@ved.immigration.net</a>
+  </div>
+</footer>
+
+<a class="fab" href="#" data-wa="Hi! I'd like a cleaning quote." aria-label="WhatsApp">💬</a>
+
+<script>
+/* ===== CONFIG — change these ===== */
+const CONFIG = {
+  whatsapp: "",                          // country code + number, digits only, e.g. "919876543210"
+  email: "cleaning@ved.immigration.net",
+  brand: "SparkNest Cleaning"            // placeholder brand name
+};
+/* ================================= */
+
+const waUrl = t => "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent(t);
+document.querySelectorAll("[data-wa]").forEach(a=>{
+  a.href = waUrl(a.dataset.wa); a.target="_blank"; a.rel="noopener";
+});
+document.getElementById("yr").textContent = new Date().getFullYear();
+
+// mobile menu
+const links=document.getElementById("links");
+document.getElementById("burger").onclick=()=>links.classList.toggle("open");
+links.querySelectorAll("a").forEach(a=>a.onclick=()=>links.classList.remove("open"));
+
+// bubbles
+const bub=document.getElementById("bubbles");
+for(let i=0;i<22;i++){
+  const b=document.createElement("span"),s=8+Math.random()*34;
+  b.className="bubble";
+  b.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*100}%;bottom:-60px;animation-duration:${9+Math.random()*14}s;animation-delay:${-Math.random()*20}s`;
+  bub.appendChild(b);
+}
+
+// hero 3D follow-mouse
+const scene=document.getElementById("scene"),stage=document.getElementById("stage");
+scene.addEventListener("mousemove",e=>{
+  const r=scene.getBoundingClientRect();
+  const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+  scene.classList.add("hov");
+  stage.style.transform=`rotateX(${-20-y*50}deg) rotateY(${x*140+35}deg)`;
+});
+scene.addEventListener("mouseleave",()=>{scene.classList.remove("hov");stage.style.transform=""});
+
+// card 3D tilt
+document.querySelectorAll(".tilt").forEach(c=>{
+  c.addEventListener("mousemove",e=>{
+    const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+    c.style.transform=`rotateY(${(x-.5)*16}deg) rotateX(${(.5-y)*16}deg) translateZ(10px)`;
+    c.style.setProperty("--mx",x*100+"%");c.style.setProperty("--my",y*100+"%");
+  });
+  c.addEventListener("mouseleave",()=>c.style.transform="");
+});
+
+// scroll reveal
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll(".reveal").forEach((el,i)=>{el.style.transitionDelay=(i%3)*90+"ms";io.observe(el)});
+
+// inquiry form
+const $=id=>document.getElementById(id);
+function build(){
+  const need=["name","phone","type"].filter(k=>!$(k).value.trim());
+  ["name","phone","type"].forEach(k=>$(k).style.borderColor=need.includes(k)?"#ff6b6b":"");
+  if(need.length) return null;
+  return [
+    `*New cleaning inquiry — ${CONFIG.brand}*`,
+    `Name: ${$("name").value.trim()}`,
+    `Phone: ${$("phone").value.trim()}`,
+    $("email").value.trim()&&`Email: ${$("email").value.trim()}`,
+    `Property: ${$("type").value}`,
+    `Service: ${$("service").value}`,
+    $("size").value.trim()&&`Size: ${$("size").value.trim()}`,
+    $("date").value&&`Preferred date: ${$("date").value}`,
+    $("msg").value.trim()&&`Details: ${$("msg").value.trim()}`
+  ].filter(Boolean).join("\n");
+}
+function done(t){const o=$("ok");o.textContent=t;o.style.display="block"}
+$("sendWa").onclick=()=>{const t=build();if(!t)return done("Please fill name, phone and property type.");window.open(waUrl(t),"_blank");done("Opening WhatsApp with your inquiry…")};
+$("sendMail").onclick=()=>{const t=build();if(!t)return done("Please fill name, phone and property type.");
+  location.href=`mailto:${CONFIG.email}?subject=${encodeURIComponent("Cleaning inquiry — "+$("type").value)}&body=${encodeURIComponent(t)}`;
+  done("Opening your email app…")};
+</script>
+</body>
+</html>
