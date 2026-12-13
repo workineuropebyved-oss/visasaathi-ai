@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SparkNest Cleaning — Professional Cleaning for Apartments, Hotels & Restaurants</title>
+<title>Vedyvia Cleaning — Professional Cleaning for Apartments, Hotels & Restaurants</title>
+<meta name="claude:search" content="Interactive 3D website for Vedyvia Cleaning, a professional cleaning company for apartments, hotels, restaurants and offices. Scroll to fly a camera through a 3D world of buildings and cleaning tools, then send a quote inquiry by WhatsApp or email. Dark navy and aqua glass design; also known as a cleaning service landing page.">
 <meta name="description" content="Professional cleaning for apartments, hotels, restaurants and offices. Free quote on WhatsApp or email.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -152,7 +153,7 @@ footer{position:relative;z-index:3;padding:30px 0;background:rgba(6,18,31,.92);b
 
 <nav>
   <div class="wrap nav-in">
-    <a href="#home" class="logo"><i>✦</i> SparkNest</a>
+    <a href="#home" class="logo"><i>✦</i> Vedyvia</a>
     <div class="links" id="links">
       <a href="#apartment">Apartments</a><a href="#hotel">Hotels</a><a href="#restaurant">Restaurants</a><a href="#office">Offices</a><a href="#inquiry">Contact</a>
     </div>
@@ -167,7 +168,7 @@ footer{position:relative;z-index:3;padding:30px 0;background:rgba(6,18,31,.92);b
   <div class="wrap"><div class="in">
     <div class="badge"><b></b> Booking open — quick replies on WhatsApp</div>
     <h1>Spotless spaces,<br><span class="grad">zero stress.</span></h1>
-    <p class="lead">Professional cleaning for apartments, hotels, restaurants and offices. Trained crews, safe products, and results you can see the same day.</p>
+    <p class="lead">Professional cleaning for apartments, hotels, restaurants and offices across Europe. Trained crews, safe products, and results you can see the same day.</p>
     <div class="hero-cta">
       <a class="btn btn-wa" href="#" data-wa="Hi! I'd like a cleaning quote.">💬 Chat on WhatsApp</a>
       <a class="btn btn-g" href="#inquiry">Send Inquiry →</a>
@@ -239,7 +240,7 @@ footer{position:relative;z-index:3;padding:30px 0;background:rgba(6,18,31,.92);b
 <!-- 6 WHY : stack right -->
 <section class="sec cl" id="why" data-st="why" data-label="Why us">
   <div class="wrap"><div class="panel reveal">
-    <span class="eyebrow">Why SparkNest</span>
+    <span class="eyebrow">Why Vedyvia</span>
     <h2 class="title">Clean you can <span class="grad">trust</span></h2>
     <div class="feat">
       <div><span>👷</span><p><b>Trained & verified crew</b><small>Background-checked staff, professionally trained.</small></p></div>
@@ -290,8 +291,9 @@ footer{position:relative;z-index:3;padding:30px 0;background:rgba(6,18,31,.92);b
       <div class="fld"><label for="email">Email (optional)</label><input id="email" type="email" placeholder="you@example.com"></div>
       <div class="fld"><label for="msg">Details</label><textarea id="msg" placeholder="Tell us about your space and any special needs"></textarea></div>
       <div class="fbtns">
-        <button type="button" class="btn btn-wa" id="sendWa">💬 Send on WhatsApp</button>
-        <button type="button" class="btn btn-p" id="sendMail">✉️ Send by Email</button>
+        <a class="btn btn-wa" id="sendWa" href="#" target="_blank" rel="noopener">💬 Send on WhatsApp</a>
+        <a class="btn btn-p" id="sendMail" href="mailto:cleaning@ved.immigration.net">✉️ Send by Email</a>
+        <button type="button" class="btn btn-g" id="copyMail">📋 Copy inquiry</button>
       </div>
       <p class="ok" id="ok"></p>
       <p class="note">Your details are only used to prepare your quote.</p>
@@ -299,15 +301,15 @@ footer{position:relative;z-index:3;padding:30px 0;background:rgba(6,18,31,.92);b
   </div>
 </section>
 
-<footer><div class="wrap foot"><span>© <span id="yr"></span> SparkNest Cleaning. All rights reserved.</span><a href="mailto:cleaning@ved.immigration.net">cleaning@ved.immigration.net</a></div></footer>
+<footer><div class="wrap foot"><span>© <span id="yr"></span> Vedyvia OÜ. All rights reserved.</span><a href="mailto:cleaning@ved.immigration.net">cleaning@ved.immigration.net</a></div></footer>
 <a class="fab" href="#" data-wa="Hi! I'd like a cleaning quote." aria-label="WhatsApp">💬</a>
 
 <script>
 /* ===== CONFIG — change these ===== */
 const CONFIG = {
-  whatsapp: "",                          // country code + number, digits only, e.g. "919876543210"
+  whatsapp: "385926144814",              // +385 92 614 4814 (digits only)
   email: "cleaning@ved.immigration.net",
-  brand: "SparkNest Cleaning"            // placeholder brand name
+  brand: "Vedyvia Cleaning"
 };
 /* ================================= */
 const $=id=>document.getElementById(id);
@@ -346,9 +348,10 @@ function build(){
     $("msg").value.trim()&&`Details: ${$("msg").value.trim()}`].filter(Boolean).join("\n");
 }
 const done=t=>{const o=$("ok");o.textContent=t;o.style.display="block"};
-$("sendWa").onclick=()=>{const t=build();if(!t)return done("Please fill name, phone and property type.");window.open(waUrl(t),"_blank");done("Opening WhatsApp with your inquiry…")};
-$("sendMail").onclick=()=>{const t=build();if(!t)return done("Please fill name, phone and property type.");
-  location.href=`mailto:${CONFIG.email}?subject=${encodeURIComponent("Cleaning inquiry — "+$("type").value)}&body=${encodeURIComponent(t)}`;done("Opening your email app…")};
+$("sendWa").addEventListener("click",e=>{const t=build();if(!t){e.preventDefault();return done("Please fill name, phone and property type.")}$("sendWa").href=waUrl(t);done("Opening WhatsApp with your inquiry…")});
+$("sendMail").addEventListener("click",e=>{const t=build();if(!t){e.preventDefault();return done("Please fill name, phone and property type.")}
+  $("sendMail").href=`mailto:${CONFIG.email}?subject=${encodeURIComponent("Cleaning inquiry — "+$("type").value)}&body=${encodeURIComponent(t)}`;done("Opening your email app… If nothing opens, email us at "+CONFIG.email)});
+$("copyMail").onclick=async()=>{const t=build();if(!t)return done("Please fill name, phone and property type.");try{await navigator.clipboard.writeText(t);done("Inquiry copied — paste it to "+CONFIG.email+" or WhatsApp.")}catch(e){done("Copy not available here — please use WhatsApp or email "+CONFIG.email)}};
 </script>
 <script src="scene.bundle.js"></script>
 </body>
